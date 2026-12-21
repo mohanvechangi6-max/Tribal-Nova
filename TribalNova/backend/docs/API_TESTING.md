@@ -1,6 +1,6 @@
 # TribalNova backend API checks
 
-From the `gramagpt` project root, Start MongoDB, copy `backend/.env.example` to `backend/.env`, set a private random 32+ character `JWT_SECRET`, set `SEED_PASSWORD` to a local test password of at least 12 characters, and configure the SMTP variables if testing password recovery. Then, from the `gramagpt` project root, run:
+From the `TribalNova` project folder, Start MongoDB, copy `backend/.env.example` to `backend/.env`, set a private random 32+ character `JWT_SECRET`, set `SEED_PASSWORD` to a local test password of at least 12 characters, and configure the SMTP variables if testing password recovery. Then, from the `TribalNova` project folder, run:
 
 ```powershell
 Copy-Item backend\.env.example backend\.env

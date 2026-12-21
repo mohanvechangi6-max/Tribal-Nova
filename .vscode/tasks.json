@@ -2,14 +2,34 @@
 	"version": "2.0.0",
 	"tasks": [
 		{
-			"label": "Run GramaGPT Frontend",
+			"label": "Run TribalNova (backend + frontend)",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"dev"
+			],
+			"options": {
+				"cwd": "${workspaceFolder}/TribalNova"
+			},
+			"isBackground": true,
+			"problemMatcher": [
+				"$vite"
+			],
+			"group": {
+				"kind": "build",
+				"isDefault": true
+			}
+		},
+		{
+			"label": "Run TribalNova Frontend",
 			"type": "shell",
 			"command": "npm",
 			"args": [
 				"run",
 				"dev",
 				"--prefix",
-				"gramagpt/frontend",
+				"TribalNova/frontend",
 				"--",
 				"--host",
 				"127.0.0.1",

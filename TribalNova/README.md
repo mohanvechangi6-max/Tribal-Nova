@@ -11,7 +11,7 @@ TribalNova is a village information and services portal. The project contains a 
 
 ## Run it locally
 
-1. Open a terminal in the repository folder (`gramagpt`). Install dependencies:
+1. Open a terminal in the `TribalNova` folder inside the repository (`cd TribalNova`). Install dependencies:
 
    ```powershell
    npm run install:all
@@ -48,7 +48,7 @@ TribalNova is a village information and services portal. The project contains a 
    VITE_SOCKET_URL=http://localhost:5000
    ```
 
-6. Start both applications from `gramagpt`:
+6. Start both applications from the `TribalNova` folder (not the repository root, which has no `package.json`):
 
    ```powershell
    npm run dev
@@ -60,7 +60,7 @@ TribalNova is a village information and services portal. The project contains a 
 
 ## Useful commands
 
-Run these from the `gramagpt` folder:
+Run these from the `TribalNova` folder:
 
 ```powershell
 npm run dev
@@ -157,7 +157,7 @@ The frontend is a static Vite application. The API is a long-running Express ser
 
 ### 2. Deploy the backend on Render
 
-Create a **Web Service** from the repository and set the root directory to `gramagpt/backend`. Use:
+Create a **Web Service** from the repository and set the root directory to `TribalNova/backend`. Use:
 
 - Build command: `npm install`
 - Start command: `npm start`
@@ -183,11 +183,11 @@ If using a Render persistent disk, mount it at `/var/data` and set `UPLOADS_DIR=
 
 ### 3. Deploy the backend on Railway (alternative)
 
-Create a Railway service from the same repository, set its root directory to `/gramagpt/backend`, and set the start command to `npm start` if auto-detection does not choose it. Add the same backend environment variables listed above. Generate a public domain for the API. For durable complaint uploads, attach a Railway volume mounted at `/data` and set `UPLOADS_DIR=/data/uploads`. Set a health check path to `/api/health` in the service settings. Railway supports per-service root directories for monorepos; see [Railway monorepo deployments](https://docs.railway.com/deployments/monorepo) and [start commands](https://docs.railway.com/deployments/start-command).
+Create a Railway service from the same repository, set its root directory to `/TribalNova/backend`, and set the start command to `npm start` if auto-detection does not choose it. Add the same backend environment variables listed above. Generate a public domain for the API. For durable complaint uploads, attach a Railway volume mounted at `/data` and set `UPLOADS_DIR=/data/uploads`. Set a health check path to `/api/health` in the service settings. Railway supports per-service root directories for monorepos; see [Railway monorepo deployments](https://docs.railway.com/deployments/monorepo) and [start commands](https://docs.railway.com/deployments/start-command).
 
 ### 4. Deploy the frontend on Vercel
 
-Import the repository and set the project root directory to `gramagpt/frontend`. Use build command `npm run build` and output directory `dist`. Set these build environment variables for Production and Preview as appropriate:
+Import the repository and set the project root directory to `TribalNova/frontend`. Use build command `npm run build` and output directory `dist`. Set these build environment variables for Production and Preview as appropriate:
 
 ```dotenv
 VITE_API_URL=https://your-backend.example.com/api
@@ -198,7 +198,7 @@ VITE_SOCKET_URL=https://your-backend.example.com
 
 ### 5. Deploy the frontend on Netlify (alternative)
 
-Create a site from the repository with base directory `gramagpt/frontend`, build command `npm run build`, and publish directory `dist`. Set `VITE_API_URL` and `VITE_SOCKET_URL` as above, then redeploy. The repository includes `frontend/public/_redirects` so React Router deep links serve the SPA entry point. Add the final Netlify site origin to backend `CLIENT_URL`; keep `FRONTEND_URL` as one primary reset-link origin. See [Netlify's Vite deployment guide](https://docs.netlify.com/build/frameworks/framework-setup-guides/vite/).
+Create a site from the repository with base directory `TribalNova/frontend`, build command `npm run build`, and publish directory `dist`. Set `VITE_API_URL` and `VITE_SOCKET_URL` as above, then redeploy. The repository includes `frontend/public/_redirects` so React Router deep links serve the SPA entry point. Add the final Netlify site origin to backend `CLIENT_URL`; keep `FRONTEND_URL` as one primary reset-link origin. See [Netlify's Vite deployment guide](https://docs.netlify.com/build/frameworks/framework-setup-guides/vite/).
 
 ### CORS and Socket.IO deployment checklist
 

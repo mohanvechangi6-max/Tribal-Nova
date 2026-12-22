@@ -176,7 +176,7 @@ export default function MyProfilePage() {
     event.preventDefault();
     const nextErrors = {};
     if (!passwords.currentPassword) nextErrors.currentPassword = t("auth.required");
-    if (passwords.newPassword.length < 12) {
+    if (passwords.newPassword.length < 6) {
       nextErrors.newPassword = t("auth.passwordMin");
     }
     if (passwords.newPassword !== passwords.confirmNewPassword) {

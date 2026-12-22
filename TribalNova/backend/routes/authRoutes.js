@@ -18,17 +18,24 @@ import validateRequest from "../middleware/validateRequest.js";
 import asyncHandler from "../utils/asyncHandler.js";
 
 const router = express.Router();
+
+// Phones fill in numbers like "+91 98765 43210" or "098765-43210"; keep only the digits and a leading +.
+const normalizePhone = (value) => {
+  if (typeof value !== "string") return value;
+  const compact = value.trim().replace(/[\s().-]/g, "");
+  return compact.startsWith("+") ? compact : compact.replace(/^0+/, "");
+};
 const passwordRules = () =>
   body("password")
     .isString()
-    .isLength({ min: 12, max: 128 })
-    .withMessage("Password must be between 12 and 128 characters");
+    .isLength({ min: 6, max: 128 })
+    .withMessage("Password must be between 6 and 128 characters");
 
 router.post(
   "/register",
   body("name").isString().trim().notEmpty().isLength({ max: 100 }),
-  body("email").isEmail().normalizeEmail().isLength({ max: 254 }),
-  body("phone").isString().trim().matches(/^\+?[1-9]\d{9,14}$/),
+  body("email").trim().isEmail().normalizeEmail().isLength({ max: 254 }),
+  body("phone").isString().customSanitizer(normalizePhone).matches(/^\+?[1-9]\d{9,14}$/),
   passwordRules(),
   body("villageId").optional({ values: "falsy" }).isMongoId(),
   body("preferredLanguage").optional().isIn(["te", "en", "hi"]),
@@ -38,7 +45,7 @@ router.post(
 
 router.post(
   "/login",
-  body("email").isEmail().normalizeEmail(),
+  body("email").trim().isEmail().normalizeEmail(),
   body("password").isString().notEmpty(),
   validateRequest,
   asyncHandler(login),
@@ -56,8 +63,8 @@ router.patch(
   "/me",
   requireAuth,
   body("name").optional().isString().trim().notEmpty().isLength({ max: 100 }),
-  body("email").optional().isEmail().normalizeEmail().isLength({ max: 254 }),
-  body("phone").optional().isString().trim().matches(/^\+?[1-9]\d{9,14}$/),
+  body("email").optional().trim().isEmail().normalizeEmail().isLength({ max: 254 }),
+  body("phone").optional().isString().customSanitizer(normalizePhone).matches(/^\+?[1-9]\d{9,14}$/),
   body("preferredLanguage").optional().isIn(["te", "en", "hi"]),
   validateRequest,
   asyncHandler(updateProfile),
@@ -68,8 +75,8 @@ router.patch(
   body("currentPassword").isString().notEmpty(),
   body("newPassword")
     .isString()
-    .isLength({ min: 12, max: 128 })
-    .withMessage("New password must be between 12 and 128 characters"),
+    .isLength({ min: 6, max: 128 })
+    .withMessage("New password must be between 6 and 128 characters"),
   validateRequest,
   asyncHandler(changePassword),
 );
@@ -89,7 +96,7 @@ router.patch(
 
 router.post(
   "/forgot-password",
-  body("email").isEmail().normalizeEmail(),
+  body("email").trim().isEmail().normalizeEmail(),
   validateRequest,
   asyncHandler(forgotPassword),
 );

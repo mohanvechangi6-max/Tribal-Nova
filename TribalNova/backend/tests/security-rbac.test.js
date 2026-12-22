@@ -46,9 +46,9 @@ function tokenFor(userId, expiresIn = "5m") {
 }
 
 describe("authentication, complaint authorization and RBAC", () => {
-  test("rejects registration passwords below the 12-character minimum", async () => {
+  test("rejects registration passwords below the 6-character minimum", async () => {
     const response = await request(app).post("/api/auth/register").send({
-      name: "Test User", email: "citizen@example.test", phone: "+919876543210", password: "short-pass",
+      name: "Test User", email: "citizen@example.test", phone: "+919876543210", password: "12345",
     });
     expect(response.status).toBe(400);
     expect(response.body.success).toBe(false);

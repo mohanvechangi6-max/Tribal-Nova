@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, LockKeyhole, Mail, Phone, UserPlus, UserRound } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
@@ -8,7 +8,14 @@ import Input from "../components/ui/Input";
 import PasswordInput from "../components/ui/PasswordInput";
 import { useToast } from "../components/ui/ToastProvider";
 import { useAuth } from "../context/AuthContext";
-import { getApiErrorMessage } from "../utils/apiError";
+import { getAuthErrorMessage } from "../utils/apiError";
+import { warmUpApi } from "../services/api";
+
+// Phones fill in numbers like "+91 98765 43210" or "098765-43210"; keep only the digits and a leading +.
+function normalizePhone(value) {
+  const compact = value.trim().replace(/[\s().-]/g, "");
+  return compact.startsWith("+") ? compact : compact.replace(/^0+/, "");
+}
 
 const initialValues = {
   name: "",
@@ -28,6 +35,10 @@ export default function RegisterPage() {
   const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  useEffect(() => {
+    void warmUpApi();
+  }, []);
+
   const updateValue = (event) => {
     setValues((current) => ({ ...current, [event.target.name]: event.target.value }));
     setErrors((current) => ({ ...current, [event.target.name]: "" }));
@@ -37,13 +48,15 @@ export default function RegisterPage() {
     event.preventDefault();
     const nextErrors = {};
     if (!values.name.trim()) nextErrors.name = t("auth.required");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) {
+    const email = values.email.trim();
+    const phone = normalizePhone(values.phone);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       nextErrors.email = t("auth.emailInvalid");
     }
-    if (!/^\+?[1-9]\d{9,14}$/.test(values.phone.trim())) {
+    if (!/^\+?[1-9]\d{9,14}$/.test(phone)) {
       nextErrors.phone = t("auth.phoneInvalid");
     }
-    if (values.password.length < 12) nextErrors.password = t("auth.passwordMin");
+    if (values.password.length < 6) nextErrors.password = t("auth.passwordMin");
     if (values.password !== values.confirmPassword) {
       nextErrors.confirmPassword = t("auth.passwordMismatch");
     }
@@ -55,14 +68,14 @@ export default function RegisterPage() {
     try {
       await register({
         name: values.name.trim(),
-        email: values.email.trim(),
-        phone: values.phone.trim(),
+        email,
+        phone,
         password: values.password,
       });
       notify(t("auth.registerSuccess"), { type: "success" });
       navigate("/dashboard", { replace: true });
     } catch (error) {
-      setFormError(getApiErrorMessage(error, t("auth.unexpectedError")));
+      setFormError(getAuthErrorMessage(error, t));
     } finally {
       setSubmitting(false);
     }
@@ -95,6 +108,9 @@ export default function RegisterPage() {
           type="email"
           autoComplete="email"
           inputMode="email"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
           value={values.email}
           onChange={updateValue}
           error={errors.email}

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, LockKeyhole, LogIn, Mail, UserPlus } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -8,7 +8,8 @@ import Input from "../components/ui/Input";
 import PasswordInput from "../components/ui/PasswordInput";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../components/ui/ToastProvider";
-import { getApiErrorMessage } from "../utils/apiError";
+import { getAuthErrorMessage } from "../utils/apiError";
+import { warmUpApi } from "../services/api";
 
 export default function LoginPage() {
   const { t } = useTranslation();
@@ -21,6 +22,10 @@ export default function LoginPage() {
   const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  useEffect(() => {
+    void warmUpApi();
+  }, []);
+
   const updateValue = (event) => {
     setValues((current) => ({ ...current, [event.target.name]: event.target.value }));
     setErrors((current) => ({ ...current, [event.target.name]: "" }));
@@ -29,8 +34,10 @@ export default function LoginPage() {
   const handleSubmit = async (event) => {
     event.preventDefault();
     const nextErrors = {};
-    if (!values.email.trim()) nextErrors.email = t("auth.required");
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) {
+    // Phone keyboards often add a space after a suggested word, so check the trimmed value.
+    const email = values.email.trim();
+    if (!email) nextErrors.email = t("auth.required");
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       nextErrors.email = t("auth.emailInvalid");
     }
     if (!values.password) nextErrors.password = t("auth.required");
@@ -40,7 +47,7 @@ export default function LoginPage() {
 
     setSubmitting(true);
     try {
-      await login({ email: values.email.trim(), password: values.password });
+      await login({ email, password: values.password });
       notify(t("auth.loginSuccess"), { type: "success" });
       const from = location.state?.from;
       const destination = from?.pathname
@@ -48,7 +55,7 @@ export default function LoginPage() {
         : "/dashboard";
       navigate(destination, { replace: true });
     } catch (error) {
-      setFormError(getApiErrorMessage(error, t("auth.unexpectedError")));
+      setFormError(getAuthErrorMessage(error, t));
     } finally {
       setSubmitting(false);
     }
@@ -70,6 +77,9 @@ export default function LoginPage() {
           type="email"
           autoComplete="email"
           inputMode="email"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
           value={values.email}
           onChange={updateValue}
           error={errors.email}

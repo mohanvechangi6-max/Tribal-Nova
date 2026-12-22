@@ -148,7 +148,7 @@ Copy the `token` query parameter from the reset link in that mailbox, then run:
 
 ```powershell
 $resetToken = Read-Host "Paste the 64-character reset token from the email"
-$newPassword = Read-Host "Enter a new password of at least 12 characters"
+$newPassword = Read-Host "Enter a new password of at least 6 characters"
 $resetBody = @{ token = $resetToken; password = $newPassword } | ConvertTo-Json -Compress
 curl.exe -i -X POST "$base/auth/reset-password" -H "Content-Type: application/json" -d $resetBody
 ```

@@ -39,8 +39,12 @@ const allowedOrigins = getAllowedOrigins();
 initializeSocketServer(server, allowedOrigins);
 
 app.disable("x-powered-by");
-if (process.env.TRUST_PROXY) {
-  app.set("trust proxy", Number(process.env.TRUST_PROXY) || 1);
+// Render (and similar hosts) put one proxy in front of the app. Without trusting it, every
+// visitor appears to share the proxy's IP address, so a few sign-in attempts by anyone use up
+// the sign-in rate limit for everyone. Render sets RENDER=true in its services.
+const trustProxy = process.env.TRUST_PROXY || (process.env.RENDER ? "1" : "");
+if (trustProxy) {
+  app.set("trust proxy", Number(trustProxy) || 1);
 }
 app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
 app.use(

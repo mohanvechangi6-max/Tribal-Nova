@@ -6,8 +6,19 @@ import { ACCESS_TOKEN_KEY, api } from "../services/api";
 const SocketContext = createContext(null);
 
 function socketOrigin() {
-  const configuredSocketUrl = import.meta.env.VITE_SOCKET_URL;
-  if (configuredSocketUrl) return configuredSocketUrl.replace(/\/+$/, "");
+  const configuredSocketUrl = (import.meta.env.VITE_SOCKET_URL || "").trim();
+  const localHosts = ["localhost", "127.0.0.1", "[::1]", "::1"];
+  if (configuredSocketUrl) {
+    try {
+      const configuredHost = new URL(configuredSocketUrl, window.location.origin).hostname;
+      // A phone cannot reach the developer's localhost; use the API's address instead.
+      if (!localHosts.includes(configuredHost) || localHosts.includes(window.location.hostname)) {
+        return configuredSocketUrl.replace(/\/+$/, "");
+      }
+    } catch {
+      // Fall back to the API's address below.
+    }
+  }
 
   const baseUrl = api.defaults.baseURL;
   const url = new URL(baseUrl, window.location.origin);

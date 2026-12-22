@@ -24,7 +24,7 @@ export default function ResetPasswordPage() {
     event.preventDefault();
     const nextErrors = {};
     if (!tokenIsValid) nextErrors.token = t("auth.resetTokenInvalid");
-    if (password.length < 12) nextErrors.password = t("auth.passwordMin");
+    if (password.length < 6) nextErrors.password = t("auth.passwordMin");
     if (password !== confirmPassword) nextErrors.confirmPassword = t("auth.passwordMismatch");
     setErrors(nextErrors);
     setFormError("");

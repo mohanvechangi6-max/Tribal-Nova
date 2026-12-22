@@ -114,7 +114,7 @@ Use a clean test database first. Create one account for each role or run the opt
 - Try an admin-only endpoint with no token and with a Citizen token; expect `401` and `403` respectively.
 - Try to access or edit a different village's citizen, complaint, content, and village records as village staff; access should be denied or scoped to the assigned village.
 - Confirm a Village Secretary cannot deactivate citizens, manage schemes, or edit village information. Confirm a Village Admin cannot manage account roles. Confirm only District Admin can manage users and permissions.
-- Submit a password shorter than 12 characters, an invalid email/phone, an invalid status, a Mongo operator key such as `$where`, and a malformed object ID; requests should fail safely.
+- Submit a password shorter than 6 characters, an invalid email/phone, an invalid status, a Mongo operator key such as `$where`, and a malformed object ID; requests should fail safely.
 - Test expired and logged-out tokens; expect authentication to be rejected. Confirm a password change invalidates the old token.
 - Upload a valid JPEG, PNG, and WebP under 5 MB. Try a file with a mismatched extension/MIME, invalid image bytes, and a file over 5 MB; invalid uploads should fail and valid images should be resized/re-encoded as WebP.
 - Check API CORS and Socket.IO from each configured frontend origin. An origin not listed in `CLIENT_URL` or `FRONTEND_URL` should not receive credentialed access.
@@ -127,7 +127,7 @@ Use a clean test database first. Create one account for each role or run the opt
 - API requests are rate limited (100 per 15 minutes); login, registration, and password-reset endpoints have a stricter 10-per-15-minute limit.
 - `express-mongo-sanitize` removes Mongo operator and dotted keys from request data before route handlers.
 - REST and Socket.IO CORS both use the origins in `CLIENT_URL` and `FRONTEND_URL`. `CLIENT_URL` accepts a comma-separated list; keep `FRONTEND_URL` to one primary origin for password reset links.
-- Passwords require 12–128 characters and are hashed with bcrypt. Access JWTs expire after one day by default (`JWT_EXPIRES_IN` can override this); token versions revoke sessions after logout, password changes, or account deactivation. Password-reset tokens are stored hashed and expire after one hour.
+- Passwords require 6–128 characters and are hashed with bcrypt. Access JWTs expire after one day by default (`JWT_EXPIRES_IN` can override this); token versions revoke sessions after logout, password changes, or account deactivation. Password-reset tokens are stored hashed and expire after one hour.
 - React renders user content as escaped text; the app has no `dangerouslySetInnerHTML` usage. Keep it that way unless rich HTML is passed through a vetted sanitizer.
 - Complaint uploads accept one JPEG, PNG, or WebP up to 5 MB. The server checks the file signature, decodes the image, limits pixel dimensions, strips metadata by re-encoding to WebP, resizes to at most 1600×1600, and generates a random filename.
 - Uploaded complaint images are served from public `/uploads` URLs. Do not upload identity documents or other sensitive images; use authenticated or signed object-storage URLs if attachments need private access.

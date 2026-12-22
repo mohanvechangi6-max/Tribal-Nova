@@ -9,7 +9,7 @@ TribalNova is a village information and services portal. The project contains a 
 - MongoDB Community Server running locally, or a MongoDB Atlas database
 - A terminal (PowerShell commands are shown below; macOS/Linux users can use equivalent `cp` commands)
 
-## Run it locally
+# Run it locally
 
 1. Open a terminal in the `TribalNova` folder inside the repository (`cd TribalNova`). Install dependencies:
 

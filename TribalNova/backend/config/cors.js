@@ -1,3 +1,6 @@
+// The live website. Always allowed, so sign-in works even if CLIENT_URL is missing on the server.
+export const PRODUCTION_FRONTEND_ORIGIN = "https://tribal-nova-frontend.onrender.com";
+
 export function getAllowedOrigins(environment = process.env) {
   const configured = [
     ...(environment.CLIENT_URL ? environment.CLIENT_URL.split(",") : []),
@@ -12,7 +15,12 @@ export function getAllowedOrigins(environment = process.env) {
     })
     .filter(Boolean);
 
-  return [...new Set(configured.length ? configured : ["http://localhost:5173"])];
+  return [
+    ...new Set([
+      ...(configured.length ? configured : ["http://localhost:5173"]),
+      PRODUCTION_FRONTEND_ORIGIN,
+    ]),
+  ];
 }
 
 export function isAllowedOrigin(origin, allowedOrigins = getAllowedOrigins()) {

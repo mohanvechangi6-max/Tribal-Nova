@@ -1,3 +1,5 @@
+import { copyFileSync, existsSync } from "node:fs";
+import path from "node:path";
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 
@@ -23,12 +25,29 @@ function backendOrigin(env) {
   }
 }
 
+// Render static sites answer unknown paths with 404.html. Making it a copy of the app lets
+// links such as /login open directly even without a rewrite rule in the dashboard.
+function spaFallbackPage() {
+  let outDir;
+  return {
+    name: "spa-fallback-page",
+    apply: "build",
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir);
+    },
+    closeBundle() {
+      const index = path.join(outDir, "index.html");
+      if (existsSync(index)) copyFileSync(index, path.join(outDir, "404.html"));
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   const target = backendOrigin(env);
 
   return {
-    plugins: [react()],
+    plugins: [react(), spaFallbackPage()],
     server: {
       // Listen on the local network so the site can be opened on a phone on the same Wi-Fi.
       host: true,

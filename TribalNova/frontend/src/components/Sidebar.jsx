@@ -5,6 +5,8 @@ import { useAuth } from "../context/AuthContext";
 import { ROLES } from "../utils/roles";
 import { navigationAccentClasses, navigationItems } from "../utils/navigation";
 
+const adminAccent = navigationAccentClasses.rose;
+
 export default function Sidebar({ collapsed, onToggle }) {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -72,16 +74,16 @@ export default function Sidebar({ collapsed, onToggle }) {
                   collapsed ? "justify-center" : ""
                 } ${
                   isActive
-                    ? "bg-gradient-to-r from-lime-500 to-emerald-500 text-white shadow-lg shadow-emerald-950/20"
-                    : "text-white/90 hover:bg-white/10 hover:text-white"
+                    ? `${accentClasses.iconBg} ${accentClasses.activeText} shadow-lg shadow-emerald-950/20`
+                    : `${accentClasses.sidebarText} hover:bg-white/10`
                 }`
               }
             >
-              <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${collapsed ? accentClasses.iconBg : "bg-white/10"} ${collapsed ? accentClasses.icon : "text-white"}`}>
+              <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${accentClasses.iconBg} ${accentClasses.icon}`}>
                 <Icon size={18} aria-hidden="true" />
               </span>
               {!collapsed && (
-                <span className="truncate px-1 py-1 text-white/95">
+                <span className="truncate px-1 py-1">
                   {label}
                 </span>
               )}
@@ -94,14 +96,14 @@ export default function Sidebar({ collapsed, onToggle }) {
             aria-label={t("nav.admin")}
             title={collapsed ? t("nav.admin") : undefined}
             className={({ isActive }) => {
-              return `flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-300 ${collapsed ? "justify-center" : ""} ${isActive ? "bg-gradient-to-r from-lime-500 to-emerald-500 text-white shadow-lg shadow-emerald-950/20" : "text-white/90 hover:bg-white/10 hover:text-white"}`;
+              return `flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-300 ${collapsed ? "justify-center" : ""} ${isActive ? `${adminAccent.iconBg} ${adminAccent.activeText} shadow-lg shadow-emerald-950/20` : `${adminAccent.sidebarText} hover:bg-white/10`}`;
             }}
           >
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/10 text-white">
+            <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${adminAccent.iconBg} ${adminAccent.icon}`}>
               <ShieldCheck size={18} aria-hidden="true" />
             </span>
             {!collapsed && (
-              <span className="truncate px-1 py-1 text-white/95">
+              <span className="truncate px-1 py-1">
                 {t("nav.admin")}
               </span>
             )}

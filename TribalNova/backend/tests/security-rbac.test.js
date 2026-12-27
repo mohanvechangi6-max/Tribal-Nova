@@ -104,7 +104,11 @@ describe("authentication, complaint authorization and RBAC", () => {
 
   test("normalizes and restricts configured browser origins", () => {
     const origins = getAllowedOrigins({ CLIENT_URL: "https://portal.example, https://preview.example/path", FRONTEND_URL: "https://portal.example" });
-    expect(origins).toEqual(["https://portal.example", "https://preview.example"]);
+    expect(origins).toEqual([
+      "https://portal.example",
+      "https://preview.example",
+      "https://tribal-nova-frontend.onrender.com",
+    ]);
     expect(isAllowedOrigin("https://portal.example", origins)).toBe(true);
     expect(isAllowedOrigin("https://unexpected.example", origins)).toBe(false);
   });
